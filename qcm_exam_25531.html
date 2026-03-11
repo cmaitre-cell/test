@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM — EXAM 25531</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    min-height: 100vh;
+  }
+
+  /* ── START SCREEN ── */
+  #start-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    padding: 2rem;
+  }
+  #start-screen h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: .5rem;
+  }
+  #start-screen .subtitle {
+    color: #94a3b8;
+    font-size: 1.1rem;
+    margin-bottom: 2.5rem;
+  }
+  #start-screen .stats {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+  .stat-box {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 1.2rem 2rem;
+    text-align: center;
+  }
+  .stat-box .num { font-size: 2rem; font-weight: 800; color: #38bdf8; }
+  .stat-box .label { font-size: .85rem; color: #94a3b8; margin-top: .25rem; }
+
+  .btn {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    border: none;
+    padding: .9rem 2.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(99,102,241,.4); }
+
+  /* ── PROGRESS BAR ── */
+  #progress-bar-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 5px;
+    background: #1e293b; z-index: 100;
+  }
+  #progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+    transition: width .4s ease;
+  }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz-screen { display: none; padding: 2rem; max-width: 820px; margin: 0 auto; padding-top: 2.5rem; }
+
+  .question-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .q-number {
+    font-size: .9rem;
+    font-weight: 600;
+    color: #818cf8;
+    background: rgba(129,140,248,.12);
+    padding: .35rem .9rem;
+    border-radius: 8px;
+  }
+  .q-tag {
+    font-size: .8rem;
+    padding: .3rem .75rem;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  .q-tag.single { color: #94a3b8; background: rgba(148,163,184,.1); }
+  .q-tag.multi  { color: #c084fc; background: rgba(192,132,252,.12); }
+
+  .question-text {
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 1.8rem;
+    color: #f1f5f9;
+  }
+
+  .choices { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 2rem; }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all .2s;
+    user-select: none;
+  }
+  .choice:hover { border-color: #6366f1; background: #1e293b; }
+  .choice.selected { border-color: #818cf8; background: rgba(129,140,248,.08); }
+
+  .choice-letter {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: .9rem;
+    background: #334155;
+    color: #e2e8f0;
+    flex-shrink: 0;
+    transition: all .2s;
+  }
+  .choice.selected .choice-letter { background: #6366f1; color: #fff; }
+
+  .choice-text { font-size: .95rem; line-height: 1.5; }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+  }
+  .btn-nav {
+    padding: .7rem 1.8rem;
+    border-radius: 10px;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .15s;
+  }
+  .btn-prev {
+    background: #334155; color: #e2e8f0;
+  }
+  .btn-prev:hover { background: #475569; }
+  .btn-next {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+  }
+  .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,.35); }
+  .btn-next:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-submit {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+  }
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(16,185,129,.35); }
+  .btn-submit:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ── RESULT SCREEN ── */
+  #result-screen { display: none; padding: 2rem; max-width: 820px; margin: 0 auto; }
+
+  .result-hero {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    margin-bottom: 2rem;
+  }
+  .result-emoji { font-size: 4rem; margin-bottom: 1rem; }
+  .result-score {
+    font-size: 3rem; font-weight: 800;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .result-pct { font-size: 1.3rem; color: #94a3b8; margin-top: .3rem; }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .result-stat {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 1rem 1.8rem;
+    text-align: center;
+    min-width: 140px;
+  }
+  .result-stat .rs-num { font-size: 1.6rem; font-weight: 800; }
+  .result-stat .rs-label { font-size: .8rem; color: #94a3b8; margin-top: .2rem; }
+  .rs-correct .rs-num { color: #10b981; }
+  .rs-wrong .rs-num { color: #ef4444; }
+
+  .correction-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 1.5rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid #334155;
+  }
+
+  .correction-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color .2s;
+  }
+  .correction-card.correct { border-left: 4px solid #10b981; }
+  .correction-card.wrong   { border-left: 4px solid #ef4444; }
+
+  .cc-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: .75rem;
+  }
+  .cc-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .cc-icon.ok  { background: rgba(16,185,129,.15); color: #10b981; }
+  .cc-icon.ko  { background: rgba(239,68,68,.15); color: #ef4444; }
+  .cc-qnum { font-size: .85rem; font-weight: 600; color: #94a3b8; }
+
+  .cc-question { font-size: .95rem; font-weight: 600; color: #f1f5f9; margin-bottom: .75rem; line-height: 1.5; }
+
+  .cc-choice {
+    display: flex; align-items: flex-start; gap: .6rem;
+    padding: .4rem 0;
+    font-size: .88rem;
+    line-height: 1.4;
+  }
+  .cc-choice .cc-mark { flex-shrink: 0; width: 22px; text-align: center; }
+  .cc-choice.is-correct .cc-text { color: #10b981; }
+  .cc-choice.is-wrong   .cc-text { color: #ef4444; }
+  .cc-choice.neutral     .cc-text { color: #64748b; }
+  .cc-choice .cc-note { color: #facc15; font-size: .8rem; margin-left: .4rem; }
+
+  .back-top {
+    text-align: center;
+    margin: 2rem 0 3rem;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+  @media (max-width: 600px) {
+    #start-screen h1 { font-size: 1.8rem; }
+    #start-screen .stats { flex-direction: column; gap: 1rem; }
+    .question-text { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="start-screen">
+  <h1>EXAM 25531</h1>
+  <p class="subtitle">Growth Marketing &amp; Acquisition Channels</p>
+  <div class="stats">
+    <div class="stat-box"><div class="num">50</div><div class="label">Questions</div></div>
+    <div class="stat-box"><div class="num">~15</div><div class="label">Minutes</div></div>
+  </div>
+  <button class="btn" onclick="startQuiz()">Commencer le QCM</button>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress-bar-container" style="display:none"><div id="progress-bar"></div></div>
+
+<!-- QUIZ -->
+<div id="quiz-screen">
+  <div class="question-header">
+    <span class="q-number" id="q-number"></span>
+    <span class="q-tag" id="q-tag"></span>
+  </div>
+  <div class="question-text" id="q-text"></div>
+  <div class="choices" id="choices"></div>
+  <div class="nav-row">
+    <button class="btn-nav btn-prev" id="btn-prev" onclick="prevQ()">← Précédent</button>
+    <button class="btn-nav btn-next" id="btn-next" onclick="nextQ()">Suivant →</button>
+    <button class="btn-nav btn-submit" id="btn-submit" onclick="submitQuiz()" style="display:none">Valider ✓</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="result-screen"></div>
+
+<script>
+const QUESTIONS = [
+  { q:"In marketing, \"growth\" mainly refers to:", c:["Expanding market presence through cost optimization and efficiency gains","Increasing the company's overall footprint — including users, revenue, or market share over time","Hiring more employees and opening new offices in key markets","Improving internal operations to streamline workflow"], a:[1], coef:1 },
+  { q:"Which use of data best illustrates Airbnb's data-driven growth strategy?", c:["Leveraging user data to optimize matching, pricing, and customer experience at scale","Using historical data to forecast yearly revenues","Relying on qualitative feedback instead of behavioural data","Storing customer data for security and fraud prevention"], a:[0], coef:1 },
+  { q:"What is the main role of data in growth strategies?", c:["Centralising all marketing decisions","Enabling informed decisions based on performance data","Analysing and replacing human judgement","Preventing campaign failure"], a:[1], coef:1 },
+  { q:"Growth hacking is best described as:", c:["A long-term branding strategy","A set of tactics aiming at improving customer retention rate","A mindset combining marketing, data, and experimentation","A digital advertising method"], a:[2], coef:1 },
+  { q:"A startup reports a 50% increase in users but no increase in active engagement or repeat purchases. What does this situation most likely indicate?", c:["User growth is driven by acquisition but not by retention or engagement","Marketing investments are insufficient","Customer loyalty is increasing","The company has reached market maturity"], a:[0], coef:1 },
+  { q:"What is a typical growth hacking tactic?", c:["TV and radio advertising","A/B testing landing pages","Increasing brand spend on mass media","Expanding sales team and measuring performance"], a:[1], coef:1 },
+  { q:"Why do startups often focus on growth strategies?", c:["Because early expansion helps attract investors and build market presence","Because they prioritize offline acquisition channels","Because they prioritize short-term profits over customer acquisition","Because operational efficiency matters more than scalability"], a:[0], coef:1 },
+  { q:"Which KPIs are commonly used to measure acquisition performance?", c:["CAC (Customer Acquisition Cost)","Conversion Rate","Brand awareness or share of voice","Engagement rate"], a:[0,1], coef:1 },
+  { q:"Growth marketing strategies are usually:", c:["Data-driven and iterative, focusing on continuous testing and optimization","Traditional campaigns planned annually with fixed goals","Brand-recognition approaches relying on long-term awareness building","Avoiding rapid changes to maintain consistency"], a:[0], coef:1 },
+  { q:"Which actions are consistent with a growth-driven marketing strategy?", c:["Testing different landing pages and measuring conversion rates","Launching campaigns with limited KPIs tracking","Adjusting budgets based on performance data","Using one main acquisition channel and focusing on it"], a:[0,2], coef:1 },
+  { q:"What is a client acquisition channel?", c:["A tool used mainly to retain existing customers","A medium or platform used to attract and convert new customers","A system for managing customer data","A performance indicator used to measure campaigns"], a:[1], coef:1 },
+  { q:"Which of the following digital channels is primarily used for acquisition rather than awareness?", c:["Google Search Ads (SEM)","Instagram Stories ads","Display banners on news sites","Branded YouTube content series"], a:[0], coef:1 },
+  { q:"A company's Customer Acquisition Cost (CAC) has increased by 25% this quarter while Customer Lifetime Value (CLV) has remained constant. What does this indicate?", c:["The company is acquiring more valuable customers","The company's acquisition efficiency is declining","The company's profitability is improving","The marketing budget has been reduced"], a:[1], coef:1 },
+  { q:"Which statement best defines Click-Through Rate (CTR) in digital marketing?", c:["The ratio of users who see an ad and then click on it","The ratio of users who click on an ad and then complete a purchase","The ratio of clicks to total website sessions","The ratio of impressions to total conversions"], a:[0], coef:1 },
+  { q:"Which KPIs are directly linked to acquisition efficiency?", c:["CAC","Conversion rate","Reach","Brand awareness"], a:[0,1], coef:1 },
+  { q:"Display advertising mainly belongs to which category?", c:["Programmatic and paid digital media","Owned media such as a company blog","Earned media like influencer mentions","Organic search traffic and SEO content"], a:[0], coef:1 },
+  { q:"What is an ad network?", c:["A software that manages relationships with customers for brands","A system for scheduling and sending marketing emails","A platform that aggregates ad inventory from publishers and matches it with advertiser demand to display ads","A digital platform for hosting and streaming video content"], a:[2], coef:1 },
+  { q:"Why do marketers track KPIs by channel?", c:["To identify underperforming touchpoints and reallocate budget effectively","To compare channel efficiency and optimise acquisition performance","To standardise performance reporting across teams and markets","To ensure consistency between campaign execution and media planning"], a:[0,1], coef:1 },
+  { q:"Which of the following KPIs are directly linked to conversion performance in digital marketing?", c:["Conversion Rate","Click-Through Rate (CTR)","Reach","Impressions"], a:[0,1], coef:1 },
+  { q:"What does Google's algorithm primarily influence in digital marketing?", c:["SEO rankings and paid search (SEA) ad visibility","ASO (App Store Optimization) rankings and mobile UX","Social media engagement rates on Meta platforms","Programmatic display ad placements across the open web"], a:[0], coef:1 },
+  { q:"What is the main difference between digital and traditional acquisition channels?", c:["Digital channels rely primarily on organic reach, while traditional channels rely mainly on impressions","Digital channels enable more precise audience targeting and offer detailed performance measurement","Traditional channels are mostly interactive, whereas digital channels are static","Traditional channels guarantee higher engagement rates than digital channels"], a:[1], coef:1 },
+  { q:"Which channel is best suited for mass reach?", c:["SEO","SEA","TV advertising","Email marketing"], a:[2], coef:1 },
+  { q:"Which channel usually offers the highest purchase intent?", c:["Display ads","Social media ads","Search advertising (SEA)","TV advertising"], a:[2], coef:1 },
+  { q:"What is the main role of SEO in acquisition?", c:["Implementing paid strategies to boost website ranking and drive immediate traffic from search engines","Leveraging social media signals to directly enhance search engine rankings and audience engagement","Utilizing on-site personalization tools to convert existing website visitors into leads","Optimizing website content to increase its likelihood of appearing in organic search engine results"], a:[3], coef:1 },
+  { q:"What does SEA mainly rely on?", c:["Optimizing website content to improve unpaid search ranking and organic reach","Managing targeted advertising campaigns through paid keyword selection, bidding strategies, and ad placements on search engines","Increasing web traffic via viral content and social media amplification via advertising campaigns","Leveraging automated email workflows to nurture leads and retain customers"], a:[1], coef:1 },
+  { q:"ASO (App Store Optimization) primarily aims to:", c:["Increase app visibility and conversion rates within app store search results","Improve overall website SEO and backlink quality","Enhance paid app installs through programmatic advertising","Reduce mobile churn through CRM and push notification strategies"], a:[0], coef:1 },
+  { q:"Which action best reflects a CRM-based approach to nurturing leads and retaining customers?", c:["Automated audience segmentation and retargeting through digital ad exchanges","One-to-one communication via personalized and automated email campaigns to nurture leads and retain customers","Customer complaint handling via call centers","Banner placements on high-traffic websites"], a:[1], coef:1 },
+  { q:"Why do companies combine digital and traditional channels in their acquisition strategy?", c:["To increase campaign complexity","To reach consumers at different stages and touchpoints of the customer journey","To reduce the need for performance tracking","To rely on a single communication message"], a:[1], coef:1 },
+  { q:"Which channel provides the highest level of user-level performance tracking?", c:["Television advertising using GRP metrics","Outdoor advertising with location-based estimates","Digital channels using cookies, IDs, and analytics tools","Press advertising with readership studies"], a:[2], coef:1 },
+  { q:"In the context of acquisition, CRM is primarily used to:", c:["Drive short-term traffic to the website","Centralise customer information to personalise communication and improve retention","Optimise media buying decisions","Improve organic search rankings"], a:[1], coef:1 },
+  { q:"What is the first step in creating a TV advertising campaign?", c:["Media buying","Commercial production","Defining objectives and target audience","Media planning"], a:[2], coef:1 },
+  { q:"In the context of TV advertising, what does \"media buying\" refer to?", c:["Negotiating and purchasing airtime slots to reach specific audiences","Designing creative concepts and video storyboards","Optimizing ad frequency through audience testing","Producing branded content segments within programs"], a:[0], coef:1 },
+  { q:"What is scheduling in TV advertising?", c:["Editing videos","Choosing when ads are broadcast","Designing banners to segmented audience","Optimizing SEO"], a:[1], coef:1 },
+  { q:"Which KPI is most relevant for TV campaigns?", c:["CTR","Conversion rate","Reach and frequency","Bounce rate"], a:[2], coef:1 },
+  { q:"What is one major challenge of TV advertising compared to digital channels?", c:["Lack of creativity","High cost and limited precise targeting","Low reach","No impact on brand awareness"], a:[1], coef:1 },
+  { q:"Why is message clarity essential in TV and radio advertising?", c:["Audiences are often multitasking and have very short attention spans","Production budgets enhance creative storytelling options","Regulations restrict message repetition across channels","Media planning controls final message length and format"], a:[0], coef:1 },
+  { q:"What is one of the primary strategic advantages of TV advertising for marketers?", c:["High emotional impact and broad reach through visual storytelling","Precise targeting using real-time behavioral data","Ultra-low cost compared to digital formats","Guaranteed short-term conversion uplift"], a:[0], coef:1 },
+  { q:"Why is radio advertising often used in campaigns?", c:["Strong storytelling","Background repetition and frequency","High conversion rate","SEO optimization"], a:[1], coef:1 },
+  { q:"In TV and Radio advertising, campaign optimization mainly consists of:", c:["Improving brand recognition through creative consistency","Refining media planning decisions based on audience and performance data","Reducing campaign duration to lower costs","Replacing traditional media with online advertising"], a:[1], coef:1 },
+  { q:"Which statements about Customer Acquisition Cost (CAC) are correct?", c:["CAC measures the cost to acquire one new customer","A lower CAC always means higher revenue","CAC should be compared with Customer Lifetime Value (CLV)","CAC is only relevant for offline channels"], a:[0,2], coef:1 },
+  { q:"Which elements indicate a successful SEO strategy?", c:["Increased organic traffic over time","Higher CPC","Better ranking on relevant keywords","Higher TV reach"], a:[0,2], coef:1 },
+  { q:"Which activity belongs to on-page SEO?", c:["Buying backlinks","Optimizing page titles and content","Running display ads","Customer segmentation"], a:[1], coef:1 },
+  { q:"What is keyword research used for in SEO?", c:["Selecting keywords only based on brand preferences","Identifying search terms and user intent to optimize website content","Increasing paid advertising visibility","Managing customer relationships through databases"], a:[1], coef:1 },
+  { q:"What does PPC mean in SEA?", c:["Pay Per Content","Pay Per Click","Price Per Campaign","Paid Product Content"], a:[1], coef:1 },
+  { q:"Which metrics are directly linked to the cost structure of SEA campaigns?", c:["Cost Per Click (CPC)","Total media spend","Conversion rate","Click-Through Rate (CTR)"], a:[0,1], coef:1 },
+  { q:"What is the main role of Google's algorithm updates?", c:["Prioritizing websites that invest more in paid advertising","Modifying ranking and ad-serving rules to improve relevance and user experience","Standardizing website design across search results","Automatically increasing traffic for popular brands"], a:[1], coef:1 },
+  { q:"Which action can improve SEA campaign performance?", c:["Increasing bids without adjusting relevance","Optimizing ad copy and landing pages to better match user intent","Reducing keyword coverage to brand terms only","Pausing campaigns to analyse results"], a:[1], coef:1 },
+  { q:"What is a major difference between SEO and SEA?", c:["SEO is paid, SEA is free","SEO is long-term, SEA gives immediate results","SEO has no KPIs","SEA improves organic ranking"], a:[1], coef:1 },
+  { q:"Which KPI is most relevant to evaluate SEO performance?", c:["Organic traffic and ranking positions","CPC","GRP","Media budget"], a:[0], coef:1 },
+  { q:"What is a key advantage of using SEO and SEA together in an acquisition strategy?", c:["Eliminating dependence on Google's algorithm","Covering both immediate traffic needs and long-term visibility objectives","Reducing keyword research efforts","Increasing ad impressions regardless of cost"], a:[1], coef:1 },
+];
+
+let current = 0;
+let userAnswers = new Array(QUESTIONS.length).fill(null).map(() => []);
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function startQuiz() {
+  shuffleArray(QUESTIONS);
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('progress-bar-container').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  const multi = q.a.length > 1;
+  const total = QUESTIONS.length;
+
+  document.getElementById('q-number').textContent = `Question ${current + 1} / ${total}`;
+  const tag = document.getElementById('q-tag');
+  tag.textContent = multi ? 'Plusieurs réponses' : 'Une seule réponse';
+  tag.className = 'q-tag ' + (multi ? 'multi' : 'single');
+
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('progress-bar').style.width = ((current + 1) / total * 100) + '%';
+
+  const choicesDiv = document.getElementById('choices');
+  choicesDiv.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.c.forEach((choice, idx) => {
+    const div = document.createElement('div');
+    div.className = 'choice' + (userAnswers[current].includes(idx) ? ' selected' : '');
+    div.innerHTML = `<span class="choice-letter">${letters[idx]}</span><span class="choice-text">${choice}</span>`;
+    div.onclick = () => toggleChoice(idx, multi);
+    choicesDiv.appendChild(div);
+  });
+
+  // Nav buttons
+  document.getElementById('btn-prev').style.display = current === 0 ? 'none' : '';
+  if (current === total - 1) {
+    document.getElementById('btn-next').style.display = 'none';
+    document.getElementById('btn-submit').style.display = '';
+    document.getElementById('btn-submit').disabled = userAnswers[current].length === 0;
+  } else {
+    document.getElementById('btn-next').style.display = '';
+    document.getElementById('btn-submit').style.display = 'none';
+    document.getElementById('btn-next').disabled = userAnswers[current].length === 0;
+  }
+}
+
+function toggleChoice(idx, multi) {
+  if (multi) {
+    const pos = userAnswers[current].indexOf(idx);
+    if (pos > -1) userAnswers[current].splice(pos, 1);
+    else userAnswers[current].push(idx);
+  } else {
+    userAnswers[current] = [idx];
+  }
+  renderQuestion();
+}
+
+function nextQ() { if (current < QUESTIONS.length - 1) { current++; renderQuestion(); window.scrollTo(0,0); } }
+function prevQ() { if (current > 0) { current--; renderQuestion(); window.scrollTo(0,0); } }
+
+function submitQuiz() {
+  // Check all answered
+  const unanswered = userAnswers.findIndex(a => a.length === 0);
+  if (unanswered !== -1) {
+    if (!confirm(`Tu n'as pas répondu à la question ${unanswered+1}. Valider quand même ?`)) {
+      current = unanswered;
+      renderQuestion();
+      return;
+    }
+  }
+
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('progress-bar-container').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  window.scrollTo(0,0);
+
+  let score = 0, maxScore = 0, nbCorrect = 0;
+  QUESTIONS.forEach((q, i) => {
+    maxScore += q.coef;
+    const correct = [...q.a].sort();
+    const given = [...userAnswers[i]].sort();
+    if (JSON.stringify(correct) === JSON.stringify(given)) { score += q.coef; nbCorrect++; }
+  });
+  const pct = maxScore ? (score / maxScore * 100) : 0;
+  const nbWrong = QUESTIONS.length - nbCorrect;
+
+  let emoji = '📚', color = '#ef4444';
+  if (pct >= 80) { emoji = '🏆'; color = '#10b981'; }
+  else if (pct >= 50) { emoji = '👍'; color = '#facc15'; }
+
+  let html = `
+    <div class="result-hero">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-score" style="background:linear-gradient(135deg,${color},#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent">${score} / ${maxScore}</div>
+      <div class="result-pct">${pct.toFixed(1)}%</div>
+    </div>
+    <div class="result-stats">
+      <div class="result-stat rs-correct"><div class="rs-num">${nbCorrect}</div><div class="rs-label">Bonnes réponses</div></div>
+      <div class="result-stat rs-wrong"><div class="rs-num">${nbWrong}</div><div class="rs-label">Mauvaises réponses</div></div>
+    </div>
+    <div class="correction-title">Correction détaillée</div>
+  `;
+
+  const letters = ['A','B','C','D'];
+  QUESTIONS.forEach((q, i) => {
+    const correct = [...q.a].sort();
+    const given = [...userAnswers[i]].sort();
+    const isCorrect = JSON.stringify(correct) === JSON.stringify(given);
+
+    html += `<div class="correction-card ${isCorrect ? 'correct' : 'wrong'}">`;
+    html += `<div class="cc-header">
+      <span class="cc-icon ${isCorrect ? 'ok' : 'ko'}">${isCorrect ? '✓' : '✗'}</span>
+      <span class="cc-qnum">Q${i+1} (coef ${q.coef})</span>
+    </div>`;
+    html += `<div class="cc-question">${q.q}</div>`;
+
+    q.c.forEach((choice, j) => {
+      const inCorrect = q.a.includes(j);
+      const inGiven = userAnswers[i].includes(j);
+      let cls = 'neutral', mark = '&nbsp;&nbsp;', note = '';
+
+      if (inCorrect && inGiven) { cls = 'is-correct'; mark = '✅'; }
+      else if (inCorrect && !inGiven) { cls = 'is-correct'; mark = '✅'; note = '← pas coché'; }
+      else if (!inCorrect && inGiven) { cls = 'is-wrong'; mark = '❌'; note = '← mauvais choix'; }
+
+      html += `<div class="cc-choice ${cls}">
+        <span class="cc-mark">${mark}</span>
+        <span class="cc-text">${letters[j]} — ${choice}</span>
+        ${note ? `<span class="cc-note">${note}</span>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  html += `<div class="back-top"><button class="btn" onclick="location.reload()">Recommencer</button></div>`;
+  document.getElementById('result-screen').innerHTML = html;
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (document.getElementById('quiz-screen').style.display === 'none') return;
+  const q = QUESTIONS[current];
+  const multi = q.a.length > 1;
+  if (['a','b','c','d'].includes(e.key.toLowerCase())) {
+    const idx = e.key.toLowerCase().charCodeAt(0) - 97;
+    if (idx < q.c.length) toggleChoice(idx, multi);
+  }
+  if (e.key === 'ArrowRight' || e.key === 'Enter') {
+    if (current === QUESTIONS.length - 1) submitQuiz();
+    else nextQ();
+  }
+  if (e.key === 'ArrowLeft') prevQ();
+});
+</script>
+</body>
+</html>
+
+
+
